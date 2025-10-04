@@ -10,12 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_10_04_132241) do
+ActiveRecord::Schema[7.2].define(version: 2025_10_04_140000) do
   create_table "todos", force: :cascade do |t|
     t.string "title"
     t.text "description"
     t.boolean "completed"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "due_at"
+    t.integer "time_period", default: 0, null: false
   end
 end

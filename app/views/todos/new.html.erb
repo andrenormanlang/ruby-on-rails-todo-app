@@ -21,6 +21,19 @@
       </label>
     </div>
 
+    <div class="mb-4">
+      <%= f.label :due_at, 'Due date & time', class: 'block text-gray-700 font-semibold mb-2' %>
+      <%= f.datetime_local_field :due_at, class: 'w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500' %>
+    </div>
+
+    <div class="mb-4">
+      <%= f.label :time_period, 'Time of day (optional)', class: 'block text-gray-700 font-semibold mb-2' %>
+      <%= f.select :time_period,
+          Todo.time_periods.keys.map { |k| [k.titleize, k] },
+          { include_blank: 'Any' },
+          class: 'w-full px-4 py-2 border border-gray-300 rounded-lg' %>
+    </div>
+
     <div class="flex space-x-4">
       <%= f.submit class: 'bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-200 cursor-pointer' %>
       <%= link_to 'Back', todos_path, class: 'bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg transition duration-200' %>

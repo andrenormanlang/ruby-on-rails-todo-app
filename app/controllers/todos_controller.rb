@@ -2,7 +2,20 @@ class TodosController < ApplicationController
   before_action :set_todo, only: [ :edit, :update, :destroy ]
 
   def index
-    @todos = Todo.all.order(created_at: :desc)
+    @period = params[:period]
+    @filter = params[:filter]
+
+    @todos = Todo.all
+    if @filter == "upcoming"
+      @todos = @todos.upcoming
+    else
+      @todos = @todos.order(created_at: :desc)
+    end
+
+    if @period.present? && Todo.time_periods.key?(@period)
+      # filter by enum value
+      @todos = @todos.where(time_period: Todo.time_periods[@period])
+    end
   end
 
   def new
@@ -41,6 +54,6 @@ class TodosController < ApplicationController
   end
 
   def todo_params
-    params.require(:todo).permit(:title, :description, :completed)
+    params.require(:todo).permit(:title, :description, :completed, :due_at, :time_period)
   end
 end
