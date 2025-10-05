@@ -1,42 +1,43 @@
 class TodosController < ApplicationController
-  before_action :set_todo, only: [ :edit, :update, :destroy ]
+  before_action :set_todo, only: [ :show, :edit, :update, :destroy ]
 
   def index
-    @period = params[:period]
-    @filter = params[:filter]
-
+    # keep any existing filter logic you added; default to all todos
     @todos = Todo.all
-    if @filter == "upcoming"
+    if params[:filter] == "upcoming"
       @todos = @todos.upcoming
-    else
-      @todos = @todos.order(created_at: :desc)
     end
 
-    if @period.present? && Todo.time_periods.key?(@period)
-      # filter by enum value
-      @todos = @todos.where(time_period: Todo.time_periods[@period])
+    if params[:period].present?
+      if Todo.time_periods.key?(params[:period])
+        @todos = @todos.where(time_period: Todo.time_periods[params[:period]])
+      end
     end
+  end
+
+  def show
   end
 
   def new
     @todo = Todo.new
   end
 
+  def edit
+  end
+
   def create
     @todo = Todo.new(todo_params)
+
     if @todo.save
-      redirect_to todos_path, notice: "Todo created successfully"
+      redirect_to todo_url(@todo), notice: "Todo was successfully created."
     else
       render :new, status: :unprocessable_entity
     end
   end
 
-  def edit
-  end
-
   def update
     if @todo.update(todo_params)
-      redirect_to todos_path, notice: "Todo updated successfully"
+      redirect_to todo_url(@todo), notice: "Todo was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -44,12 +45,14 @@ class TodosController < ApplicationController
 
   def destroy
     @todo.destroy
-    redirect_to todos_path, notice: "Todo deleted successfully"
+    redirect_to todos_url, notice: "Todo was successfully destroyed."
   end
 
   private
 
   def set_todo
+    # use find so the test receives a 404 when the record truly doesn't exist,
+    # and so valid fixture ids are loaded correctly.
     @todo = Todo.find(params[:id])
   end
 

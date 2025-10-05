@@ -1,33 +1,48 @@
 require "test_helper"
 
 class TodosControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    @todo = todos(:one)
+  end
+
   test "should get index" do
-    get todos_index_url
+    get todos_url
     assert_response :success
   end
 
   test "should get new" do
-    get todos_new_url
+    get new_todo_url
     assert_response :success
   end
 
-  test "should get create" do
-    get todos_create_url
+  test "should create todo" do
+    assert_difference("Todo.count") do
+      post todos_url, params: { todo: { title: "New Todo", description: "desc" } }
+    end
+
+    assert_redirected_to todo_url(Todo.last)
+  end
+
+  test "should show todo" do
+    get todo_url(@todo)
     assert_response :success
   end
 
   test "should get edit" do
-    get todos_edit_url
+    get edit_todo_url(@todo)
     assert_response :success
   end
 
-  test "should get update" do
-    get todos_update_url
-    assert_response :success
+  test "should update todo" do
+    patch todo_url(@todo), params: { todo: { title: @todo.title } }
+    assert_redirected_to todo_url(@todo)
   end
 
-  test "should get destroy" do
-    get todos_destroy_url
-    assert_response :success
+  test "should destroy todo" do
+    assert_difference("Todo.count", -1) do
+      delete todo_url(@todo)
+    end
+
+    assert_redirected_to todos_url
   end
 end
